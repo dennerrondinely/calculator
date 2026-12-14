@@ -178,7 +178,7 @@
 
         if (input === "CE") {
           setResult("")
-          const newOperation = operation.slice(0, -2).join(" ")
+          const newOperation = operation.slice(0, -1).join(" ")
           setOperation(newOperation)
           return
         }
@@ -191,18 +191,18 @@
         }
 
         if (result) {
-          const newOperation = isNaN(input) ? `${result}${input === ',' ? "" : " "}${input}` : input
+          const newOperation = isNaN(input) ? `${result}${input}` : input
           setOperation(newOperation)
           setResult("")
           return
         }
-        
+
         if (input === "," && !operation.endsWith(",")) {
           setOperation(`${operation},`)
           return
         }
 
-        setOperation(`${operation}${operation.endsWith(",") ? "" : " "} ${input}`)
+        setOperation(`${operation}${input}`)
       }
 
       return (
