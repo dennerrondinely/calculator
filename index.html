@@ -117,6 +117,22 @@
       )
     }
 
+    const CalculatorContext = React.createContext()
+
+    function CalculatorProvider({ children }) {
+      const [history, setHistory] = React.useState([])
+
+      function updateHistory(operation, result) {
+        setHistory((prev) => [...prev, `${operation}=${result}`])
+      }
+
+      return (
+        <CalculatorContext.Provider value={{ history, updateHistory }}>
+          {children}
+        </CalculatorContext.Provider>
+      )
+    }
+
     function CalculatorDisplay({ operation, result }) {
       return (
         <div className="flex flex-col gap-2 px-[1.375rem] cursor-default">
@@ -168,6 +184,7 @@
     function Calculator() {
       const [operation, setOperation] = React.useState("")
       const [result, setResult] = React.useState("")
+      const { updateHistory } = React.useContext(CalculatorContext)
 
       function handleButtonClick(input) {
         if (input === "C") {
@@ -187,6 +204,7 @@
           const operationResult = eval(operation.replace(/,/g, "."))
           const parseResult = operationResult.toString().replace(/\./g, ",")
           setResult(parseResult)
+          updateHistory(operation, parseResult)
           return
         }
 
@@ -231,7 +249,36 @@
       )
     }
 
+    function HistoryList({ history }) {
+
+      if (history.length === 0) {
+        return (
+          <Text
+            as="p"
+            variant="muted"
+            className="text-center"
+          >
+            Nenhuma operação realizada ainda.
+          </Text>
+        )
+      }
+
+      return (
+        <ul className="flex flex-col gap-3">
+          {history.map((item, index) => (
+            <Text
+              as="li"
+              key={`item-${index}`}
+            >
+              {item}
+            </Text>
+          ))}
+        </ul>
+      )
+    }
+
     function OperationHistory() {
+      const { history } = React.useContext(CalculatorContext)
       return (
         <Card className="w-full py-10 px-8">
           <Text
@@ -241,19 +288,18 @@
           >
             Histórico de operações
           </Text>
-          <ul className="flex flex-col gap-3">
-            <Text as="li">1 + 1 = 2</Text>
-            <Text as="li">2 + 2 = 4</Text>
-            <Text as="li">2 + 2 = 4</Text>
-          </ul>
+          <HistoryList history={history} />
         </Card>
       )
     }
+
     function App() {
       return (
         <main className={`flex flex-col sm:flex-row items-center sm:items-stretch py-28 px-4 gap-2 sm:px-10`}>
-          <Calculator />
-          <OperationHistory />
+          <CalculatorProvider>
+            <Calculator />
+            <OperationHistory />
+          </CalculatorProvider>
         </main>
       )
     }
