@@ -121,9 +121,22 @@
 
     function CalculatorProvider({ children }) {
       const [history, setHistory] = React.useState([])
+      const historyStorageKey = "history"
+
+
+      React.useEffect(() => {
+        const savedHistory = localStorage.getItem(historyStorageKey)
+        if (savedHistory) {
+          setHistory(JSON.parse(savedHistory))
+        }
+      }, [])
 
       function updateHistory(operation, result) {
-        setHistory((prev) => [...prev, `${operation}=${result}`])
+        setHistory((prev) => {
+          const updatedHistory = [...prev, `${operation} = ${result}`]
+          localStorage.setItem(historyStorageKey, JSON.stringify(updatedHistory))
+          return updatedHistory
+        })
       }
 
       return (
@@ -180,13 +193,12 @@
       ]
     ]
 
-
-    function Calculator() {
+    function useCalculator() {
       const [operation, setOperation] = React.useState("")
       const [result, setResult] = React.useState("")
       const { updateHistory } = React.useContext(CalculatorContext)
 
-      function handleButtonClick(input) {
+      function doOperation(input) {
         if (input === "C") {
           setOperation("")
           setResult("")
@@ -221,6 +233,20 @@
         }
 
         setOperation(`${operation}${input}`)
+      }
+
+      return {
+        operation,
+        result,
+        doOperation
+      }
+    }
+
+    function Calculator() {
+      const { operation, result, doOperation } = useCalculator()
+
+      function handleButtonClick(input) {
+        doOperation(input)
       }
 
       return (
